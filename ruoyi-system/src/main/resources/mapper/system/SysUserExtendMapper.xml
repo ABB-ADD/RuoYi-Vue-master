@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysUserExtendMapper">
+    <resultMap type="SysUserExtend" id="SysUserExtendResult">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="companyName" column="company_name"/>
+        <result property="contactPerson" column="contact_person"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insertUserExtend" parameterType="SysUserExtend" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_user_extend
+        (user_id, company_name, contact_person, create_by, create_time, update_by, update_time)
+        values
+        (#{userId}, #{companyName}, #{contactPerson}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime})
+    </insert>
+
+    <select id="selectUserExtendByUserId" parameterType="Long" resultMap="SysUserExtendResult">
+        select id, user_id, company_name, contact_person, create_by, create_time, update_by, update_time
+        from sys_user_extend
+        where user_id = #{userId}
+    </select>
+
+    <update id="updateUserExtend" parameterType="SysUserExtend">
+        update sys_user_extend
+        <set>
+            <if test="companyName != null">company_name = #{companyName},</if>
+            <if test="contactPerson != null">contact_person = #{contactPerson},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = #{updateTime}
+        </set>
+        where user_id = #{userId}
+    </update>
+
+    <select id="selectUserExtendVoList" parameterType="SysUserExtendVo" resultType="SysUserExtendVo">
+        select u.user_id as userId, u.user_name as userName, e.company_name as companyName,
+               e.contact_person as contactPerson, u.phonenumber, u.status, u.login_date as loginDate,
+               e.create_by as createBy, u.create_time as createTime
+        from sys_user u
+        left join sys_user_extend e on u.user_id = e.user_id
+        where u.del_flag = '0'
+        <if test="userId != null and userId != 0">
+            AND u.user_id = #{userId}
+        </if>
+        <if test="userName != null and userName != ''">
+            AND u.user_name like concat('%', #{userName}, '%')
+        </if>
+        <if test="companyName != null and companyName != ''">
+            AND e.company_name like concat('%', #{companyName}, '%')
+        </if>
+        <if test="contactPerson != null and contactPerson != ''">
+            AND e.contact_person like concat('%', #{contactPerson}, '%')
+        </if>
+        <if test="phonenumber != null and phonenumber != ''">
+            AND u.phonenumber like concat('%', #{phonenumber}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            AND u.status = #{status}
+        </if>
+        <if test="params.beginTime != null and params.beginTime != ''">
+            AND date_format(u.create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+        </if>
+        <if test="params.endTime != null and params.endTime != ''">
+            AND date_format(u.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+        </if>
+        order by u.create_time desc
+    </select>
+</mapper>

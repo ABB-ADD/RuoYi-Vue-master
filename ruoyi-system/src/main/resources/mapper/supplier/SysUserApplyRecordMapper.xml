@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.supplier.mapper.SysUserApplyRecordMapper">
+
+    <resultMap type="com.ruoyi.supplier.domain.SysUserApplyRecord" id="ApplyRecordResult">
+        <id     property="id"                   column="id"/>
+        <result property="userId"               column="user_id"/>
+        <result property="applyContent"         column="apply_content"/>
+        <result property="applyStatus"          column="apply_status"/>
+        <result property="rejectReason"         column="reject_reason"/>
+        <result property="firstFillTime"        column="first_fill_time"/>
+        <result property="submitTime"           column="submit_time"/>
+        <result property="lastStatusUpdateTime" column="last_status_update_time"/>
+        <result property="isCurrent"            column="is_current"/>
+        <result property="createBy"             column="create_by"/>
+        <result property="createTime"           column="create_time"/>
+        <result property="updateBy"             column="update_by"/>
+        <result property="updateTime"           column="update_time"/>
+    </resultMap>
+
+    <sql id="selectVo">
+        select id, user_id, apply_content, apply_status, reject_reason,
+               first_fill_time, submit_time, last_status_update_time, is_current,
+               create_by, create_time, update_by, update_time
+        from sys_user_applyrecord
+    </sql>
+
+    <select id="selectCurrentByUserId" parameterType="Long" resultMap="ApplyRecordResult">
+        <include refid="selectVo"/>
+        where user_id = #{userId} and is_current = 1
+        limit 1
+    </select>
+
+    <select id="selectListByUserId" parameterType="Long" resultMap="ApplyRecordResult">
+        <include refid="selectVo"/>
+        where user_id = #{userId}
+        order by create_time desc
+    </select>
+
+    <select id="selectByUserId" parameterType="Long" resultMap="ApplyRecordResult">
+        <include refid="selectVo"/>
+        where user_id = #{userId}
+        order by create_time desc
+        limit 1
+    </select>
+
+    <insert id="insertApplyRecord" parameterType="com.ruoyi.supplier.domain.SysUserApplyRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into sys_user_applyrecord (
+            user_id, apply_content, apply_status, reject_reason,
+            first_fill_time, submit_time, last_status_update_time, is_current,
+            create_by, create_time, update_by, update_time
+        ) values (
+            #{userId}, #{applyContent}, #{applyStatus}, #{rejectReason},
+            #{firstFillTime}, #{submitTime}, #{lastStatusUpdateTime}, #{isCurrent},
+            #{createBy}, #{createTime}, #{updateBy}, #{updateTime}
+        )
+    </insert>
+
+    <update id="updateApplyRecord" parameterType="com.ruoyi.supplier.domain.SysUserApplyRecord">
+        update sys_user_applyrecord
+        <set>
+            <if test="applyContent != null">apply_content = #{applyContent},</if>
+            <if test="applyStatus != null">apply_status = #{applyStatus},</if>
+            <if test="rejectReason != null">reject_reason = #{rejectReason},</if>
+            <if test="firstFillTime != null">first_fill_time = #{firstFillTime},</if>
+            <if test="submitTime != null">submit_time = #{submitTime},</if>
+            <if test="lastStatusUpdateTime != null">last_status_update_time = #{lastStatusUpdateTime},</if>
+            <if test="isCurrent != null">is_current = #{isCurrent},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="clearCurrentByUserId" parameterType="Long">
+        update sys_user_applyrecord
+        set is_current = 0
+        where user_id = #{userId}
+    </update>
+
+</mapper>

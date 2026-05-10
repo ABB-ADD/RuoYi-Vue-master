@@ -1,0 +1,686 @@
+/* 全局样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  font-family: 'Microsoft YaHei', Arial, sans-serif;
+  background-color: #f5f5f5;
+  color: #333;
+  height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+#app {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* 侧边栏样式 */
+.sidebar {
+  width: 280px;
+  background-color: #1a365d;
+  color: white;
+  padding: 20px 0;
+  position: fixed;
+  height: 100vh;
+  overflow-y: auto;
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+
+.sidebar-header {
+  text-align: center;
+  padding: 0 20px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.logo-icon {
+  font-size: 32px;
+  margin-right: 10px;
+  color: #ff7a00;
+}
+
+.logo-text h2 {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: white;
+}
+
+/* 日期组件宽度 */
+.el-date-picker {
+  width: 330px !important;
+  /* 或者 auto，但建议固定宽度 */
+  min-width: auto !important;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: #ff7a00;
+  transition: width 0.3s ease;
+}
+
+.nav-steps {
+  padding: 20px 0;
+}
+
+.nav-step {
+  display: flex;
+  align-items: center;
+  padding: 15px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-left: 3px solid transparent;
+}
+
+.nav-step:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.nav-step.active {
+  background-color: rgba(255, 122, 0, 0.2);
+  border-left-color: #ff7a00;
+}
+
+.nav-step.completed {
+  background-color: rgba(103, 194, 58, 0.2);
+  border-left-color: #67c23a;
+}
+
+.step-number {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+  font-size: 14px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.nav-step.active .step-number {
+  background-color: #ff7a00;
+  color: white;
+}
+
+.nav-step.completed .step-number {
+  background-color: #67c23a;
+  color: white;
+}
+
+.step-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.step-title {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: white;
+}
+
+.step-desc {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 20px;
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* 主内容区样式 */
+.main-content {
+  flex: 1;
+  margin-left: 280px;
+  padding: 30px;
+  min-height: 100vh;
+  transition: all 0.3s ease;
+  background-color: #f5f5f5;
+}
+
+.form-card {
+  background-color: white;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 30px;
+  margin-bottom: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.card-header {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.card-header h3 {
+  font-size: 18px;
+  font-weight: bold;
+  color: #1a365d;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+}
+
+.card-header h3 i {
+  margin-right: 10px;
+  color: #ff7a00;
+}
+
+.card-header p {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+}
+
+/* 表单样式 */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+/* 页面切换过渡效果 */
+.form-section {
+  transition: all 0.3s ease-in-out;
+  opacity: 1;
+  transform: translateY(0);
+  position: relative;
+}
+
+/* 自定义过渡效果类 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(20px);
+  transform-origin: top center;
+}
+
+/* 确保表单部分在切换时的定位 */
+.form-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.form-item {
+  position: relative;
+}
+
+.form-item.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.form-label.required::after {
+  content: '*';
+  color: #f56c6c;
+  margin-left: 4px;
+}
+
+.error-tip {
+  color: #f56c6c;
+  font-size: 12px;
+  margin-top: 4px;
+  display: none;
+}
+
+.error-input {
+  border-color: #f56c6c !important;
+}
+
+/* 表格样式 */
+.table-container {
+  margin-bottom: 20px;
+  overflow-x: auto;
+  width: 100%;
+}
+
+.data-table,
+.qualification-table,
+.contact-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  border: 1px solid #e5e5e5;
+  table-layout: auto;
+}
+
+.data-table th,
+.data-table td,
+.qualification-table th,
+.qualification-table td,
+.contact-table th,
+.contact-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #e5e5e5;
+  vertical-align: middle;
+}
+
+.data-table th,
+.qualification-table th,
+.contact-table th {
+  background-color: #f9f9f9;
+  font-weight: 500;
+  color: #333;
+  text-align: left;
+  border-bottom: 2px solid #e5e5e5;
+  white-space: nowrap;
+}
+
+/* 表格内表单元素样式 */
+.data-table .el-input,
+.data-table .el-select,
+.data-table .el-date-picker,
+.qualification-table .el-input,
+.qualification-table .el-select,
+.qualification-table .el-date-picker,
+.contact-table .el-input,
+.contact-table .el-select,
+.contact-table .el-date-picker {
+  width: 100%;
+  min-width: 100px;
+}
+
+/* 表格内按钮居中 */
+.data-table .el-button,
+.qualification-table .el-button,
+.contact-table .el-button {
+  margin: 0 auto;
+  display: block;
+}
+
+/* Element Plus表格样式调整 */
+.el-table {
+  width: 100% !important;
+  min-width: 600px;
+  border: 1px solid #e5e5e5;
+  table-layout: fixed;
+}
+
+/* 确保表格容器占满宽度 */
+.table-container,
+.form-item.full-width {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* 确保表格父容器占满宽度 */
+.form-item {
+  width: 100%;
+}
+
+.el-table th {
+  text-align: left !important;
+  vertical-align: middle !important;
+  background-color: #f9f9f9 !important;
+  color: #333 !important;
+  border-bottom: 2px solid #e5e5e5 !important;
+  white-space: nowrap;
+}
+
+.el-table td {
+  vertical-align: middle !important;
+  border-bottom: 1px solid #e5e5e5 !important;
+  text-align: center !important;
+}
+
+.el-table .cell {
+  color: #333;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 表格内Element Plus表单元素居中 */
+.el-table .el-input,
+.el-table .el-select,
+.el-table .el-date-picker,
+.el-table .el-upload {
+  margin: 0 auto;
+  display: block;
+}
+
+/* 表格内上传组件样式 */
+.el-table .el-upload {
+  display: block;
+  width: 100%;
+}
+
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.table-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: #666;
+  transition: color 0.3s ease;
+}
+
+.table-btn:hover {
+  color: #ff7a00;
+}
+
+/* 上传区域样式 */
+.upload-area {
+  border: 1px dashed #d9d9d9;
+  border-radius: 4px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.upload-area:hover {
+  border-color: #ff7a00;
+}
+
+.upload-icon {
+  font-size: 32px;
+  color: #999;
+  margin-bottom: 10px;
+}
+
+.upload-text h4 {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 5px;
+}
+
+.upload-text p {
+  font-size: 12px;
+  color: #999;
+  margin: 0;
+}
+
+/* 表单底部样式 */
+.form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid #e5e5e5;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn {
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  border: none;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background-color: #1a365d;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #2c5282;
+}
+
+.btn-secondary {
+  background-color: #e5e5e5;
+  color: #333;
+}
+
+.btn-secondary:hover {
+  background-color: #d1d1d1;
+}
+
+.btn-success {
+  background-color: #ff7a00;
+  color: white;
+}
+
+.btn-success:hover {
+  background-color: #ff8f33;
+}
+
+/* 响应式设计 */
+@media (max-width: 1400px) {
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .sidebar {
+    width: 240px;
+  }
+
+  .main-content {
+    margin-left: 240px;
+  }
+
+  .form-card {
+    padding: 25px;
+  }
+}
+
+@media (max-width: 992px) {
+  .sidebar {
+    width: 200px;
+  }
+
+  .main-content {
+    margin-left: 200px;
+    padding: 20px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    padding: 15px 0;
+  }
+
+  .main-content {
+    margin-left: 0;
+    padding: 15px;
+  }
+
+  #app {
+    flex-direction: column;
+  }
+
+  .nav-step {
+    padding: 12px 15px;
+  }
+
+  .logo-text h2 {
+    font-size: 18px;
+  }
+
+  .form-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-footer button {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 10px;
+  }
+
+  .form-card {
+    padding: 15px;
+  }
+
+  .card-header h3 {
+    font-size: 16px;
+  }
+
+  .step-title {
+    font-size: 13px;
+  }
+
+  .step-desc {
+    font-size: 11px;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+}
+
+/* 确保表格在小屏幕上可以横向滚动 */
+.el-table {
+  width: 100% !important;
+  min-width: 600px;
+  max-width: 100% !important;
+}
+
+.el-table__header-wrapper,
+.el-table__body-wrapper {
+  width: 100% !important;
+  overflow-x: auto;
+}
+
+/* 确保表格容器和相关元素占满宽度 */
+.el-table-container {
+  width: 100% !important;
+}
+
+.el-table__inner-wrapper {
+  width: 100% !important;
+}
+
+/* 确保form-item.full-width占满宽度 */
+.form-item.full-width {
+  /* width: 100% !important; */
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 确保表单元素自适应 */
+.el-input,
+.el-select,
+.el-date-picker {
+  width: 100%;
+}
+
+/* 确保按钮组在小屏幕上正确显示 */
+.el-button-group {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Element Plus 主题调整 */
+.el-form-item__label {
+  color: #333 !important;
+}
+
+.el-input__inner,
+.el-select__input {
+  border-color: #d9d9d9 !important;
+}
+
+.el-input__inner:focus,
+.el-select__input:focus {
+  border-color: #ff7a00 !important;
+  box-shadow: 0 0 0 2px rgba(255, 122, 0, 0.2) !important;
+}
+
+.el-select-dropdown__item.selected {
+  color: #ff7a00 !important;
+}
+
+.el-button--primary {
+  background-color: #1a365d !important;
+  border-color: #1a365d !important;
+}
+
+.el-button--primary:hover {
+  background-color: #2c5282 !important;
+  border-color: #2c5282 !important;
+}
+
+.el-button--success {
+  background-color: #ff7a00 !important;
+  border-color: #ff7a00 !important;
+}
+
+.el-button--success:hover {
+  background-color: #ff8f33 !important;
+  border-color: #ff8f33 !important;
+}
