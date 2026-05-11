@@ -90,6 +90,15 @@ export const constantRoutes = [{
       title: '填写详情查看'
     }
   },
+  // ===== 新增供应商综合看板展示路由 =====
+  {
+    path: '/supplierregist/supplierDisplay',
+    component: () => import('@/views/supplierregist/supplierDisplay'),
+    hidden: true,
+    meta: {
+      title: '供应商综合看板'
+    }
+  },
   {
     path: '/user',
     component: Layout,
