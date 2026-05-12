@@ -45,3 +45,7 @@ nbdist/
 !*/build/*.java
 !*/build/*.html
 !*/build/*.xml
+
+# Local helper scripts for commit identity switching
+bin/commit-codex.bat
+bin/commit-user.bat
