@@ -99,21 +99,20 @@
 
     <!-- ==================== 趋势统计 ==================== -->
 
-    <!-- 每日新增趋势（按 submit_time 日期聚合，排除已删除用户） -->
+    <!-- 每日新增趋势（按 sys_user.create_time 日期聚合，统计每天注册用户数） -->
     <select id="selectTrendByDateRange" resultType="com.ruoyi.common.core.domain.vo.supplier.SupplierDashboardTrendVO">
-        SELECT DATE_FORMAT(a.submit_time, '%c/%e') AS date,
-               COUNT(DISTINCT a.user_id)           AS count
-        FROM sys_user_applyrecord a
-        INNER JOIN sys_user u ON a.user_id = u.user_id AND u.del_flag = '0'
-        WHERE a.submit_time IS NOT NULL
+        SELECT DATE_FORMAT(u.create_time, '%c/%e') AS date,
+               COUNT(1)                            AS count
+        FROM sys_user u
+        WHERE u.del_flag = '0'
         <if test="beginTime != null and beginTime != ''">
-            AND a.submit_time &gt;= STR_TO_DATE(#{beginTime}, '%Y-%m-%d %H:%i:%s')
+            AND u.create_time &gt;= STR_TO_DATE(#{beginTime}, '%Y-%m-%d %H:%i:%s')
         </if>
         <if test="endTime != null and endTime != ''">
-            AND a.submit_time &lt;= STR_TO_DATE(#{endTime}, '%Y-%m-%d %H:%i:%s')
+            AND u.create_time &lt;= STR_TO_DATE(#{endTime}, '%Y-%m-%d %H:%i:%s')
         </if>
-        GROUP BY date
-        ORDER BY MIN(a.submit_time) ASC
+        GROUP BY DATE_FORMAT(u.create_time, '%c/%e')
+        ORDER BY MIN(u.create_time) ASC
     </select>
 
     <!-- ==================== 审核状态分布 ==================== -->

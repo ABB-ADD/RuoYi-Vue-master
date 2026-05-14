@@ -139,28 +139,28 @@
       <el-col :span="24">
         <div class="chart-card">
           <div class="chart-card__header">
-            <span>📋 最近注册供应商</span>
-            <el-button type="text" size="mini">查看全部 →</el-button>
+            <span>📋 最近注册供应商(默认20条)</span>
+
           </div>
-          <el-table :data="dashboard.recentList" stripe size="small" class="recent-table" max-height="260">
-            <el-table-column prop="name" label="供应商名称" min-width="140">
+          <el-table :data="dashboard.recentList" stripe size="small" class="recent-table" max-height="260" fit>
+            <el-table-column prop="name" label="供应商名称" min-width="100">
               <template slot-scope="scope">
-                <el-link type="primary">{{ scope.row.name }}</el-link>
+                {{ scope.row.name }}
               </template>
             </el-table-column>
-            <el-table-column prop="contactPerson" label="联系人" width="80" />
-            <el-table-column prop="contactInfo" label="联系方式" width="110" />
-            <el-table-column prop="account" label="用户账号" width="100" />
-            <el-table-column prop="type" label="类型" width="80" />
-            <el-table-column prop="region" label="地区" width="70" />
-            <el-table-column prop="status" label="状态" width="120">
+            <el-table-column prop="contactPerson" label="联系人" min-width="70" />
+            <el-table-column prop="contactInfo" label="联系方式" min-width="100" />
+            <el-table-column prop="account" label="用户账号" min-width="90" />
+            <el-table-column prop="type" label="类型" min-width="70" />
+            <el-table-column prop="region" label="地区" min-width="60" />
+            <el-table-column prop="status" label="状态" min-width="100">
               <template slot-scope="scope">
                 <el-tag :type="statusTagType(scope.row.status)" size="small" effect="plain">
                   {{ scope.row.status }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="time" label="注册时间" width="110" />
+            <el-table-column prop="time" label="注册时间" min-width="95" />
           </el-table>
         </div>
       </el-col>
@@ -192,9 +192,7 @@
 
     data() {
       return {
-        // 时间筛选
-        timeRange: '30days',
-        trendDays: '30',
+        trendDays: '90',
         lastUpdateTime: '—',
         loading: false,
 
@@ -205,9 +203,6 @@
           updateTime: '',
           kpi: {
             totalSupplier: 0,
-            totalSupplierMom: '—',
-            rangeNewCount: 0,
-            todayNewVsYesterday: '—',
             filledCount: 0,
             filledRate: '—',
             pendingReview: 0,
@@ -242,10 +237,14 @@
       supplierPeriodCount() {
         const kpi = this.dashboard.kpi
         switch (this.supplierPeriod) {
-          case '7': return kpi.newLast7Days || 0
-          case '30': return kpi.newLast30Days || 0
-          case '365': return kpi.newLast365Days || 0
-          default: return 0
+          case '7':
+            return kpi.newLast7Days || 0
+          case '30':
+            return kpi.newLast30Days || 0
+          case '365':
+            return kpi.newLast365Days || 0
+          default:
+            return 0
         }
       },
 
@@ -732,9 +731,7 @@
       /** 从后端获取看板聚合数据 */
       fetchDashboard() {
         this.loading = true
-        const params = {
-          range: this.timeRange
-        }
+        const params = {}
         // 趋势天数单独传给后端，后端返回对应粒度的 trendList
         if (this.trendDays) {
           params.trendDays = this.trendDays
@@ -758,16 +755,6 @@
       },
 
       // ==================== 业务操作 ====================
-      onTimeRangeChange(val) {
-        const map = {
-          today: '今日',
-          '7days': '近7天',
-          '30days': '近30天',
-          '90days': '近90天'
-        }
-        this.$message.success('已切换为：' + (map[val] || val))
-        this.fetchDashboard()
-      },
 
       /** 🆕 供应商总数卡片 — 时间段下拉切换（纯前端切换，无需请求后端） */
       onSupplierPeriodChange() {

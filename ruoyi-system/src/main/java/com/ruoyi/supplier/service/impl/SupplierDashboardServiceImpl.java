@@ -10,7 +10,6 @@ import com.ruoyi.supplier.service.ISupplierDashboardService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -34,7 +33,6 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
     private SupplierDashboardMapper dashboardMapper;
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
-    private static final DateTimeFormatter FULL_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /** 超期天数阈值 */
     private static final int OVERDUE_DAYS = 3;
@@ -45,21 +43,15 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
     @Override
     public SupplierDashboardVO getDashboard(SupplierDashboardQueryVO query)
     {
-        // 1. 计算时间范围（主统计用 range，趋势图用 trendDays）
-        String[] range = calcDateRange(query.getRange(), query.getBeginTime(), query.getEndTime());
-        String beginTime = range[0];
-        String endTime = range[1];
-
-        // 趋势图可独立于主时间范围
+        // 1. 计算趋势图时间范围
         String trendRange = StringUtils.isNotEmpty(query.getTrendDays())
-                ? query.getTrendDays() : query.getRange();
+                ? query.getTrendDays() : "90";
         String[] trendDateRange = calcDateRange(trendRange, null, null);
         String trendBeginTime = trendDateRange[0];
         String trendEndTime = trendDateRange[1];
 
         // 2. 查询 KPI 核心指标
         Long totalSupplier = dashboardMapper.countTotalSupplier();
-        Long rangeNewCount = dashboardMapper.countRangeNewSupplier(beginTime, endTime);
         Long filledCount = dashboardMapper.countFilledSupplier();
         Long pendingReview = dashboardMapper.countPendingReview();
         Long overdueCount = dashboardMapper.countOverdue(OVERDUE_DAYS);
@@ -72,9 +64,6 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
 
         SupplierDashboardKpiVO kpi = new SupplierDashboardKpiVO();
         kpi.setTotalSupplier(totalSupplier != null ? totalSupplier : 0L);
-        kpi.setTotalSupplierMom(calcMomStr(totalSupplier));
-        kpi.setRangeNewCount(rangeNewCount != null ? rangeNewCount : 0L);
-        kpi.setTodayNewVsYesterday(calcNewVsYesterday(beginTime, endTime));
         kpi.setFilledCount(filledCount != null ? filledCount : 0L);
         kpi.setFilledRate(calcRate(filledCount, totalSupplier));
         kpi.setPendingReview(pendingReview != null ? pendingReview : 0L);
@@ -119,7 +108,7 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
         List<SupplierDashboardItemVO> enterpriseNatureDistribution = aggregations.getOrDefault("enterpriseNature", Collections.emptyList());
 
         // 7. 构建预警列表
-        List<SupplierDashboardAlertVO> alertList = buildAlertList(overdueCount, statusDistribution, rangeNewCount);
+        List<SupplierDashboardAlertVO> alertList = buildAlertList(overdueCount, statusDistribution);
 
         // 8. 组装返回
         SupplierDashboardVO vo = new SupplierDashboardVO();
@@ -157,11 +146,17 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
 
         LocalDate today = LocalDate.now();
 
+        // 归一化：前端 trendDays 传 "7"/"30"/"90"，补齐为 "7days" 等
+        if ("7".equals(range)) range = "7days";
+        else if ("30".equals(range)) range = "30days";
+        else if ("90".equals(range)) range = "90days";
+        else if ("365".equals(range)) range = "365days";
+
         switch (range == null ? "30days" : range)
         {
             case "today":
                 return new String[]{
-                        today.format(FULL_FORMAT).replace("T", " ") + " 00:00:00".substring(10),
+                        today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + " 00:00:00",
                         today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + " 23:59:59"
                 };
             case "7days":
@@ -179,6 +174,11 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
                         today.minusDays(89).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + " 00:00:00",
                         today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + " 23:59:59"
                 };
+            case "365days":
+                return new String[]{
+                        today.minusDays(364).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + " 00:00:00",
+                        today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + " 23:59:59"
+                };
             default:
                 // 默认 30 天
                 return new String[]{
@@ -189,21 +189,6 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
     }
 
     // ==================== KPI 计算辅助 ====================
-
-    /** 计算环比变化字符串（简化版：返回固定格式，后续可接入实际计算） */
-    private String calcMomStr(Long total)
-    {
-        if (total == null || total == 0) return "—";
-        // 第一版简化：后续可计算实际环比
-        return "+5.2%";
-    }
-
-    /** 计算今日新增 vs 昨日 */
-    private String calcNewVsYesterday(String beginTime, String endTime)
-    {
-        // 第一版简化：后续可计算实际对比
-        return "12.5%";
-    }
 
     /** 计算占比字符串 */
     private String calcRate(Long part, Long total)
@@ -354,8 +339,7 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
      * 根据统计数据构建预警列表
      */
     private List<SupplierDashboardAlertVO> buildAlertList(Long overdueCount,
-                                                           List<SupplierDashboardItemVO> statusDistribution,
-                                                           Long rangeNewCount)
+                                                           List<SupplierDashboardItemVO> statusDistribution)
     {
         List<SupplierDashboardAlertVO> alerts = new ArrayList<>();
 
