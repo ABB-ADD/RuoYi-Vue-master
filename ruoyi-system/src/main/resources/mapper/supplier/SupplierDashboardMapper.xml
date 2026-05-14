@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.supplier.mapper.SupplierDashboardMapper">
+
+    <!-- ==================== KPI 统计 ==================== -->
+
+    <!-- 供应商总数（sys_user 未删除） -->
+    <select id="countTotalSupplier" resultType="Long">
+        SELECT COUNT(1)
+        FROM sys_user
+        WHERE del_flag = '0'
+    </select>
+
+    <!-- 时间范围内新增供应商数 -->
+    <select id="countRangeNewSupplier" resultType="Long">
+        SELECT COUNT(1)
+        FROM sys_user
+        WHERE del_flag = '0'
+        <if test="beginTime != null and beginTime != ''">
+            AND create_time &gt;= STR_TO_DATE(#{beginTime}, '%Y-%m-%d %H:%i:%s')
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND create_time &lt;= STR_TO_DATE(#{endTime}, '%Y-%m-%d %H:%i:%s')
+        </if>
+    </select>
+
+    <!-- 已完成填报的供应商数（审核通过且当前有效，排除已删除用户） -->
+    <select id="countFilledSupplier" resultType="Long">
+        SELECT COUNT(DISTINCT a.user_id)
+        FROM sys_user_applyrecord a
+        INNER JOIN sys_user u ON a.user_id = u.user_id AND u.del_flag = '0'
+        WHERE a.apply_status = 2
+          AND a.is_current = 1
+    </select>
+
+    <!-- 待审核供应商数（审核中且当前有效，排除已删除用户） -->
+    <select id="countPendingReview" resultType="Long">
+        SELECT COUNT(DISTINCT a.user_id)
+        FROM sys_user_applyrecord a
+        INNER JOIN sys_user u ON a.user_id = u.user_id AND u.del_flag = '0'
+        WHERE a.apply_status = 1
+          AND a.is_current = 1
+    </select>
+
+    <!-- 超期未审核数量（审核中 + 提交超 N 天，排除已删除用户） -->
+    <select id="countOverdue" resultType="Long">
+        SELECT COUNT(DISTINCT a.user_id)
+        FROM sys_user_applyrecord a
+        INNER JOIN sys_user u ON a.user_id = u.user_id AND u.del_flag = '0'
+        WHERE a.apply_status = 1
+          AND a.is_current = 1
+          AND a.submit_time IS NOT NULL
+          AND a.submit_time &lt; DATE_SUB(NOW(), INTERVAL #{overdueDays} DAY)
+    </select>
+
+    <!-- ==================== 🆕 各时间段新增统计 ==================== -->
+
+    <!-- 近7天新增供应商数（按 sys_user.create_time） -->
+    <select id="countNewLast7Days" resultType="Long">
+        SELECT COUNT(1)
+        FROM sys_user
+        WHERE del_flag = '0'
+          AND create_time &gt;= DATE_SUB(NOW(), INTERVAL 7 DAY)
+    </select>
+
+    <!-- 近30天新增供应商数 -->
+    <select id="countNewLast30Days" resultType="Long">
+        SELECT COUNT(1)
+        FROM sys_user
+        WHERE del_flag = '0'
+          AND create_time &gt;= DATE_SUB(NOW(), INTERVAL 30 DAY)
+    </select>
+
+    <!-- 近一年新增供应商数 -->
+    <select id="countNewLast365Days" resultType="Long">
+        SELECT COUNT(1)
+        FROM sys_user
+        WHERE del_flag = '0'
+          AND create_time &gt;= DATE_SUB(NOW(), INTERVAL 365 DAY)
+    </select>
+
+    <!-- 今日新增供应商数 -->
+    <select id="countTodayNew" resultType="Long">
+        SELECT COUNT(1)
+        FROM sys_user
+        WHERE del_flag = '0'
+          AND create_time &gt;= CURDATE()
+    </select>
+
+    <!-- 昨日新增供应商数 -->
+    <select id="countYesterdayNew" resultType="Long">
+        SELECT COUNT(1)
+        FROM sys_user
+        WHERE del_flag = '0'
+          AND create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+          AND create_time &lt; CURDATE()
+    </select>
+
+    <!-- ==================== 趋势统计 ==================== -->
+
+    <!-- 每日新增趋势（按 submit_time 日期聚合，排除已删除用户） -->
+    <select id="selectTrendByDateRange" resultType="com.ruoyi.common.core.domain.vo.supplier.SupplierDashboardTrendVO">
+        SELECT DATE_FORMAT(a.submit_time, '%c/%e') AS date,
+               COUNT(DISTINCT a.user_id)           AS count
+        FROM sys_user_applyrecord a
+        INNER JOIN sys_user u ON a.user_id = u.user_id AND u.del_flag = '0'
+        WHERE a.submit_time IS NOT NULL
+        <if test="beginTime != null and beginTime != ''">
+            AND a.submit_time &gt;= STR_TO_DATE(#{beginTime}, '%Y-%m-%d %H:%i:%s')
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND a.submit_time &lt;= STR_TO_DATE(#{endTime}, '%Y-%m-%d %H:%i:%s')
+        </if>
+        GROUP BY date
+        ORDER BY MIN(a.submit_time) ASC
+    </select>
+
+    <!-- ==================== 审核状态分布 ==================== -->
+
+    <!-- 按 apply_status 分组统计，排除已删除用户 -->
+    <select id="selectStatusDistribution" resultType="com.ruoyi.common.core.domain.vo.supplier.SupplierDashboardItemVO">
+        SELECT CASE a.apply_status
+                   WHEN 0 THEN '未提交'
+                   WHEN 1 THEN '审核中'
+                   WHEN 2 THEN '审核通过'
+                   WHEN 3 THEN '审核驳回'
+                   ELSE '未知'
+               END            AS name,
+               COUNT(DISTINCT a.user_id) AS value
+        FROM sys_user_applyrecord a
+        INNER JOIN sys_user u ON a.user_id = u.user_id AND u.del_flag = '0'
+        WHERE a.is_current = 1
+        GROUP BY a.apply_status
+        ORDER BY a.apply_status ASC
+    </select>
+
+    <!-- ==================== 最近注册供应商 ==================== -->
+
+    <!-- 最近注册的供应商列表（以 sys_user 为主表，LEFT JOIN 扩展表和申请表） -->
+    <select id="selectRecentSupplierList" resultType="com.ruoyi.common.core.domain.vo.supplier.SupplierDashboardRecentVO">
+        SELECT u.user_name                                    AS account,
+               u.phonenumber                                  AS contactInfo,
+               e.company_name                                 AS name,
+               e.contact_person                               AS contactPerson,
+               a.apply_content                                AS applyContent,
+               CASE WHEN a.apply_status IS NULL THEN '用户未开始填报'
+                    WHEN a.apply_status = 0 THEN '未提交'
+                    WHEN a.apply_status = 1 THEN '审核中'
+                    WHEN a.apply_status = 2 THEN '审核通过'
+                    WHEN a.apply_status = 3 THEN '审核驳回'
+                    ELSE '未知'
+               END                                             AS status,
+               DATE_FORMAT(u.create_time, '%Y-%m-%d')         AS time
+        FROM sys_user u
+        LEFT JOIN sys_user_extend e ON u.user_id = e.user_id
+        LEFT JOIN sys_user_applyrecord a ON u.user_id = a.user_id AND a.is_current = 1
+        WHERE u.del_flag = '0'
+          AND u.user_name NOT IN ('admin', 'ry')
+        ORDER BY u.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 查询所有有效记录的 apply_content 原文，用于 Java 层做地区/类型/行业/企业性质聚合，排除已删除用户 -->
+    <select id="selectApplyContentForAggregation" resultType="String">
+        SELECT a.apply_content
+        FROM sys_user_applyrecord a
+        INNER JOIN sys_user u ON a.user_id = u.user_id AND u.del_flag = '0'
+        WHERE a.is_current = 1
+          AND a.apply_content IS NOT NULL
+    </select>
+
+</mapper>
