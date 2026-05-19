@@ -252,7 +252,7 @@
                 </el-table-column>
                 <el-table-column prop="qualificationfile" label="文件上传" min-width="200">
                   <template #default="scope">
-                    <el-upload class="upload-demo" :action="'/prod-api/supplierRegister/updateFile'" :limit="1"
+                    <el-upload class="upload-demo" :action="uploadUrl" :limit="1"
                       :on-success="(response, file, fileList) => handleUploadSuccess(response, file, fileList, scope.row, 'qualificationfile')"
                       :on-error="handleUploadError" :file-list="scope.row.fileList" :auto-upload="true">
                       <template slot="trigger">
@@ -344,7 +344,7 @@
                 </el-table-column>
                 <el-table-column prop="contactFile" label="授权委托书" min-width="200">
                   <template #default="scope">
-                    <el-upload class="upload-demo" :action="'/prod-api/supplierRegister/updateFile'" :limit="1"
+                    <el-upload class="upload-demo" :action="uploadUrl" :limit="1"
                       :on-success="(response, file, fileList) => handleUploadSuccess(response, file, fileList, scope.row, 'contactFile')"
                       :on-error="handleUploadError" :file-list="scope.row.fileList" :auto-upload="true">
                       <template #trigger>
@@ -515,7 +515,7 @@
                 </el-table-column>
                 <el-table-column prop="financeFile" label="资料上传" min-width="300">
                   <template #default="scope">
-                    <el-upload class="upload-demo" :action="'/prod-api/supplierRegister/updateFile'" :limit="1"
+                    <el-upload class="upload-demo" :action="uploadUrl" :limit="1"
                       :on-success="(response, file, fileList) => handleUploadSuccess(response, file, fileList, scope.row, 'financeFile')"
                       :on-error="handleUploadError" :file-list="scope.row.fileList" :auto-upload="true">
                       <template #trigger>
@@ -685,6 +685,7 @@
       return {
         recordId: null,
         supplierBaseUrl: supplierBaseUrl,
+        uploadUrl: supplierBaseUrl + '/supplierRegister/updateFile',
         currentSection: 1,
         totalSections: 5,
         statusDialogVisible: false,
