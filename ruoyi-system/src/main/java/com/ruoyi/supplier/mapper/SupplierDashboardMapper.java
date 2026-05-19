@@ -61,4 +61,5 @@ public interface SupplierDashboardMapper
 
     /** 查询所有有效记录的 apply_content 原文，用于 Java 层做地区/类型/行业/企业性质聚合 */
     List<String> selectApplyContentForAggregation();
+
 }

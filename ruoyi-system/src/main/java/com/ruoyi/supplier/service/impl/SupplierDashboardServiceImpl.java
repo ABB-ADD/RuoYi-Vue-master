@@ -95,17 +95,18 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
         // 5b. 用 Jackson 解析每条记录的 applyContent，填充 type / region
         parseAndFillRecentList(recentList);
 
-        // 6. 全量查询 apply_content 原文，用 Jackson 解析后做 类型/地区/行业/企业性质 聚合
+        // 6. 全量查询 apply_content 原文，一次遍历完成所有维度的聚合（含主营业务）
         List<String> allApplyContents = dashboardMapper.selectApplyContentForAggregation();
         if (allApplyContents == null) {
             allApplyContents = Collections.emptyList();
         }
-        Map<String, List<SupplierDashboardItemVO>> aggregations = aggregateAllFromContents(allApplyContents);
-        List<SupplierDashboardItemVO> typeDistribution = aggregations.getOrDefault("type", Collections.emptyList());
-        List<SupplierDashboardItemVO> regionTop10 = aggregations.getOrDefault("region", Collections.emptyList())
+        AggregationResult aggregationResult = aggregateAllFromContents(allApplyContents);
+        List<SupplierDashboardItemVO> typeDistribution = aggregationResult.distributions.getOrDefault("type", Collections.emptyList());
+        List<SupplierDashboardItemVO> regionTop10 = aggregationResult.distributions.getOrDefault("region", Collections.emptyList())
                 .stream().limit(10).collect(Collectors.toList());
-        List<SupplierDashboardItemVO> industryDistribution = aggregations.getOrDefault("industry", Collections.emptyList());
-        List<SupplierDashboardItemVO> enterpriseNatureDistribution = aggregations.getOrDefault("enterpriseNature", Collections.emptyList());
+        List<SupplierDashboardItemVO> industryDistribution = aggregationResult.distributions.getOrDefault("industry", Collections.emptyList());
+        List<SupplierDashboardItemVO> enterpriseNatureDistribution = aggregationResult.distributions.getOrDefault("enterpriseNature", Collections.emptyList());
+        SupplierBusinessScopeVO businessScope = aggregationResult.businessScope;
 
         // 7. 构建预警列表
         List<SupplierDashboardAlertVO> alertList = buildAlertList(overdueCount, statusDistribution);
@@ -122,6 +123,7 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
         vo.setEnterpriseNatureDistribution(enterpriseNatureDistribution);
         vo.setRecentList(recentList);
         vo.setAlertList(alertList);
+        vo.setBusinessScope(businessScope);
 
         return vo;
     }
@@ -218,8 +220,8 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
             else
             {
                 // 用户未开始填报，无 applyContent，type/region 留空
-                item.setType("");
-                item.setRegion("");
+                item.setType("-");
+                item.setRegion("-");
             }
             // name 兜底（name 已在 SQL 中从 e.company_name 获取，这里做最终兜底）
             if (item.getName() == null || item.getName().isEmpty())
@@ -239,41 +241,117 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
     }
 
     /**
-     * 从全量 apply_content 列表中解析并聚合 类型/地区/行业/企业性质 分布
+     * 一次遍历 applyContents，完成全部维度的聚合（类型/地区/行业/企业性质/主营业务）
      *
      * JSON 路径映射：
      *   type              → all.formData.supplierType
      *   region            → all.formData.area
      *   industry          → all.formData.industryCategory
      *   enterpriseNature  → all.formData.enterpriseNature
+     *   businessDetails   → all.formData.businessDetails[].productAttr/productType/productCategory
      *
      * @param applyContents 全量有效记录的 apply_content 原文列表
-     * @return key=聚合维度(type/region/industry/enterpriseNature), value=分布列表(降序)
+     * @return AggregationResult 包含所有分布 + 主营业务 VO
      */
-    private Map<String, List<SupplierDashboardItemVO>> aggregateAllFromContents(List<String> applyContents)
+    private AggregationResult aggregateAllFromContents(List<String> applyContents)
     {
         Map<String, Long> typeCounter = new LinkedHashMap<>();
         Map<String, Long> regionCounter = new LinkedHashMap<>();
         Map<String, Long> industryCounter = new LinkedHashMap<>();
         Map<String, Long> enterpriseNatureCounter = new LinkedHashMap<>();
 
+        // 主营业务三级结构: L1 → { L2 → { L3 → 计数 } }
+        Map<String, Map<String, Map<String, Long>>> l1Map = new LinkedHashMap<>();
+        Map<String, Long> l2Counter = new LinkedHashMap<>();
+
         for (String content : applyContents)
         {
-            JsonNode formData = getFormDataNode(content);
-            if (formData == null) continue;
+            // 解析 all 节点（businessDetails 在 all 层，不在 formData 里）
+            JsonNode allNode = getAllNode(content);
+            if (allNode == null) continue;
 
+            // formData 用于原有维度聚合
+            JsonNode formData = allNode.get("formData");
+            if (formData == null || formData.isNull()) continue;
+
+            // 原有维度聚合
             countInto(typeCounter, getTextField(formData, "supplierType", "未知"));
             countInto(regionCounter, getTextField(formData, "area", "未知"));
             countInto(industryCounter, getTextField(formData, "industryCategory", "未知"));
             countInto(enterpriseNatureCounter, getTextField(formData, "enterpriseNature", "未知"));
+
+            // 🆕 主营业务聚合（businessDetails 在 all 层）
+            JsonNode businessDetails = allNode.get("businessDetails");
+            if (businessDetails != null && businessDetails.isArray()) {
+                for (JsonNode item : businessDetails) {
+                    String l1 = getTextField(item, "productAttr", null);
+                    String l2 = getTextField(item, "productType", null);
+                    String l3 = getTextField(item, "productCategory", null);
+                    if (l1 == null || l2 == null || l3 == null) continue;
+
+                    l1Map.computeIfAbsent(l1, k -> new LinkedHashMap<>());
+                    Map<String, Map<String, Long>> l2Map = l1Map.get(l1);
+                    l2Map.computeIfAbsent(l2, k -> new LinkedHashMap<>());
+                    Map<String, Long> l3Map = l2Map.get(l2);
+                    l3Map.merge(l3, 1L, Long::sum);
+
+                    l2Counter.merge(l2, 1L, Long::sum);
+                }
+            }
         }
 
-        Map<String, List<SupplierDashboardItemVO>> result = new LinkedHashMap<>();
-        result.put("type", sortAndWrap(typeCounter));
-        result.put("region", sortAndWrap(regionCounter));
-        result.put("industry", sortAndWrap(industryCounter));
-        result.put("enterpriseNature", sortAndWrap(enterpriseNatureCounter));
-        return result;
+        // 原有分布结果
+        Map<String, List<SupplierDashboardItemVO>> distributions = new LinkedHashMap<>();
+        distributions.put("type", sortAndWrap(typeCounter));
+        distributions.put("region", sortAndWrap(regionCounter));
+        distributions.put("industry", sortAndWrap(industryCounter));
+        distributions.put("enterpriseNature", sortAndWrap(enterpriseNatureCounter));
+
+        // 🆕 构建旭日图树
+        List<SupplierBusinessScopeVO.SunburstNode> sunburstData = new ArrayList<>();
+        for (Map.Entry<String, Map<String, Map<String, Long>>> l1Entry : l1Map.entrySet()) {
+            SupplierBusinessScopeVO.SunburstNode l1Node =
+                    new SupplierBusinessScopeVO.SunburstNode(l1Entry.getKey(), 0L);
+            long l1Total = 0L;
+            for (Map.Entry<String, Map<String, Long>> l2Entry : l1Entry.getValue().entrySet()) {
+                SupplierBusinessScopeVO.SunburstNode l2Node =
+                        new SupplierBusinessScopeVO.SunburstNode(l2Entry.getKey(), 0L);
+                long l2Total = 0L;
+                for (Map.Entry<String, Long> l3Entry : l2Entry.getValue().entrySet()) {
+                    l2Node.addChild(new SupplierBusinessScopeVO.SunburstNode(l3Entry.getKey(), l3Entry.getValue()));
+                    l2Total += l3Entry.getValue();
+                }
+                l2Node.setValue(l2Total);
+                l1Node.addChild(l2Node);
+                l1Total += l2Total;
+            }
+            l1Node.setValue(l1Total);
+            sunburstData.add(l1Node);
+        }
+
+        // 🆕 构建 L2 TOP10
+        List<SupplierDashboardItemVO> topL2List = l2Counter.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .limit(10)
+                .map(e -> new SupplierDashboardItemVO(e.getKey(), e.getValue()))
+                .collect(Collectors.toList());
+
+        SupplierBusinessScopeVO businessScope = new SupplierBusinessScopeVO();
+        businessScope.setSunburstData(sunburstData);
+        businessScope.setTopL2List(topL2List);
+
+        return new AggregationResult(distributions, businessScope);
+    }
+
+    /** 聚合结果内部类 */
+    private static class AggregationResult {
+        final Map<String, List<SupplierDashboardItemVO>> distributions;
+        final SupplierBusinessScopeVO businessScope;
+
+        AggregationResult(Map<String, List<SupplierDashboardItemVO>> distributions, SupplierBusinessScopeVO businessScope) {
+            this.distributions = distributions;
+            this.businessScope = businessScope;
+        }
     }
 
     /**
@@ -297,6 +375,28 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
         catch (Exception e)
         {
             // longblob 解析失败时忽略该条记录
+            return null;
+        }
+    }
+
+    /**
+     * 从 applyContent JSON 中导航到 all 节点（比 getFormDataNode 浅一层）
+     * 用于读取 businessDetails 等不在 formData 内的字段
+     *
+     * @return all JsonNode，解析失败或路径缺失返回 null
+     */
+    private JsonNode getAllNode(String applyContent)
+    {
+        if (applyContent == null || applyContent.isEmpty()) return null;
+        try
+        {
+            JsonNode root = OBJECT_MAPPER.readTree(applyContent);
+            if (root == null) return null;
+            JsonNode all = root.get("all");
+            return (all == null || all.isNull()) ? null : all;
+        }
+        catch (Exception e)
+        {
             return null;
         }
     }
@@ -396,4 +496,5 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
                 .mapToLong(SupplierDashboardItemVO::getValue)
                 .sum();
     }
+
 }

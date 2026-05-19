@@ -42,6 +42,9 @@ public class SupplierDashboardVO implements Serializable
     /** 预警列表 */
     private List<SupplierDashboardAlertVO> alertList;
 
+    /** 🆕 主营业务分布（旭日图 + 二级分类 TOP10） */
+    private SupplierBusinessScopeVO businessScope;
+
     // ==================== getters & setters ====================
 
     public String getUpdateTime() { return updateTime; }
@@ -73,4 +76,7 @@ public class SupplierDashboardVO implements Serializable
 
     public List<SupplierDashboardAlertVO> getAlertList() { return alertList; }
     public void setAlertList(List<SupplierDashboardAlertVO> alertList) { this.alertList = alertList; }
+
+    public SupplierBusinessScopeVO getBusinessScope() { return businessScope; }
+    public void setBusinessScope(SupplierBusinessScopeVO businessScope) { this.businessScope = businessScope; }
 }

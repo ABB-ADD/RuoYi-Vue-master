@@ -3,7 +3,7 @@
     <!-- ==================== 顶部标题栏 ==================== -->
     <div class="dashboard-header">
       <div class="header-left">
-        <h2 class="header-title">🏠 供应商管理看板</h2>
+        <h2 class="header-title">🏠 供应商管理综合展示看板</h2>
       </div>
     </div>
 
@@ -51,7 +51,7 @@
         <div class="kpi-card kpi-card--orange">
           <div class="kpi-icon"><i class="el-icon-folder-checked" /></div>
           <div class="kpi-content">
-            <div class="kpi-label">✔️️ 已完成填报供应商</div>
+            <div class="kpi-label">✔️️ 审批通过供应商数量</div>
             <count-to :start-val="0" :end-val="dashboard.kpi.filledCount" :duration="2000" class="kpi-value" />
             <div class="kpi-trend kpi-trend--down">占注册总数 {{ dashboard.kpi.filledRate }}</div>
           </div>
@@ -69,9 +69,9 @@
       </el-col>
     </el-row>
 
-    <!-- ==================== 第一行图表：新增趋势 + 类型分布 ==================== -->
+    <!-- ==================== 第一行图表：每日新增趋势（独占一行） ==================== -->
     <el-row :gutter="20" class="chart-row">
-      <el-col :xs="24" :lg="14">
+      <el-col :span="24">
         <div class="chart-card">
           <div class="chart-card__header">
             <span>📈 每日新增用户趋势</span>
@@ -84,7 +84,11 @@
           <div ref="trendChart" class="chart-card__body" />
         </div>
       </el-col>
-      <el-col :xs="24" :lg="10">
+    </el-row>
+
+    <!-- ==================== 第二行图表：供应商类型分布 + 热门二级分类 ==================== -->
+    <el-row :gutter="20" class="chart-row">
+      <el-col :xs="24" :lg="12">
         <div class="chart-card">
           <div class="chart-card__header">
             <span>🥧 供应商类型分布</span>
@@ -92,9 +96,17 @@
           <div ref="typePieChart" class="chart-card__body" />
         </div>
       </el-col>
+      <el-col :xs="24" :lg="12">
+        <div class="chart-card">
+          <div class="chart-card__header">
+            <span>🏷️ 主营业务 TOP10</span>
+          </div>
+          <div ref="businessL2Bar" class="chart-card__body" />
+        </div>
+      </el-col>
     </el-row>
 
-    <!-- ==================== 第二行图表：审核状态 + 地域分布 ==================== -->
+    <!-- ==================== 第三行图表：审核状态 + 地域分布 ==================== -->
     <el-row :gutter="20" class="chart-row">
       <el-col :xs="24" :lg="12">
         <div class="chart-card">
@@ -114,7 +126,7 @@
       </el-col>
     </el-row>
 
-    <!-- ==================== 第三行图表：行业类别分布 + 企业性质分布 ==================== -->
+    <!-- ==================== 第四行图表：行业类别分布 + 企业性质分布 ==================== -->
     <el-row :gutter="20" class="chart-row">
       <el-col :xs="24" :lg="12">
         <div class="chart-card">
@@ -134,7 +146,7 @@
       </el-col>
     </el-row>
 
-    <!-- ==================== 第四行：最近注册供应商 ==================== -->
+    <!-- ==================== 第五行：最近注册供应商 ==================== -->
     <el-row :gutter="20" class="chart-row">
       <el-col :span="24">
         <div class="chart-card">
@@ -143,28 +155,29 @@
 
           </div>
           <el-table :data="dashboard.recentList" stripe size="small" class="recent-table" max-height="260" fit>
-            <el-table-column prop="name" label="供应商名称" min-width="100">
+            <el-table-column prop="name" label="供应商名称" min-width="100" align="center">
               <template slot-scope="scope">
                 {{ scope.row.name }}
               </template>
             </el-table-column>
-            <el-table-column prop="contactPerson" label="联系人" min-width="70" />
-            <el-table-column prop="contactInfo" label="联系方式" min-width="100" />
-            <el-table-column prop="account" label="用户账号" min-width="90" />
-            <el-table-column prop="type" label="类型" min-width="70" />
-            <el-table-column prop="region" label="地区" min-width="60" />
-            <el-table-column prop="status" label="状态" min-width="100">
+            <el-table-column prop="contactPerson" label="联系人" min-width="70" align="center" />
+            <el-table-column prop="contactInfo" label="联系方式" min-width="100" align="center" />
+            <el-table-column prop="account" label="用户账号" min-width="90" align="center" />
+            <el-table-column prop="type" label="类型" min-width="70" align="center" />
+            <el-table-column prop="region" label="地区" min-width="60" align="center" />
+            <el-table-column prop="status" label="状态" min-width="100" align="center">
               <template slot-scope="scope">
                 <el-tag :type="statusTagType(scope.row.status)" size="small" effect="plain">
                   {{ scope.row.status }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="time" label="注册时间" min-width="95" />
+            <el-table-column prop="time" label="注册时间" min-width="95" align="center" />
           </el-table>
         </div>
       </el-col>
     </el-row>
+
   </div>
 </template>
 
@@ -225,6 +238,9 @@
         regionChart: null,
         industryChart: null,
         enterpriseNatureChart: null,
+
+        // 🆕 主营业务图表
+        businessL2Bar: null,
 
         // resize 自适应
         $_resizeHandler: null,
@@ -289,6 +305,7 @@
         this.initRegionChart()
         this.initIndustryChart()
         this.initEnterpriseNatureChart()
+        this.initBusinessL2Bar()
       },
 
       // ---------- 每日新增趋势（折线图，单线） ----------
@@ -683,10 +700,116 @@
         })
       },
 
+      // ==================== 🆕 主营业务图表 ====================
+
+      /** 二级分类 TOP10 横向柱状图（从高到低排列，最多变配色） */
+      initBusinessL2Bar() {
+        if (!this.$refs.businessL2Bar) return
+        this.businessL2Bar = echarts.init(this.$refs.businessL2Bar)
+        const bs = this.dashboard.businessScope || {}
+        const arr = (bs.topL2List || []).slice(0, 10)
+        // 后端已按 value 降序；用 reverse 让横向柱状图从上到下 = 从高到低
+        const names = arr.map(d => d.name).reverse()
+        const values = arr.map(d => d.value).reverse()
+
+        if (arr.length === 0) {
+          this.businessL2Bar.setOption({
+            title: {
+              text: '暂无数据',
+              left: 'center',
+              top: 'center',
+              textStyle: {
+                color: '#999',
+                fontSize: 14
+              }
+            }
+          })
+          return
+        }
+
+        // 10 种渐变色，支持超过 4 条也不重复灰色
+        const COLOR_PAIRS = [
+          ['#F56C6C', '#f89898'],
+          ['#E6A23C', '#f0c87a'],
+          ['#409EFF', '#79bbff'],
+          ['#67C23A', '#95d475'],
+          ['#5470C6', '#8b9fd6'],
+          ['#EE6666', '#f59999'],
+          ['#FAC858', '#fcdb80'],
+          ['#91CC75', '#b2da82'],
+          ['#73C0DE', '#9bd1e8'],
+          ['#FC8452', '#fda775']
+        ]
+
+        this.businessL2Bar.setOption({
+          tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+              type: 'shadow'
+            },
+            formatter(p) {
+              return p[0].name + '：<b>' + p[0].value + '</b> 家'
+            }
+          },
+          grid: {
+            left: '3%',
+            right: '10%',
+            bottom: '3%',
+            top: '5%',
+            containLabel: true
+          },
+          xAxis: {
+            type: 'value',
+            name: '供应商数',
+            axisLabel: {
+              fontSize: 10
+            }
+          },
+          yAxis: {
+            type: 'category',
+            data: names,
+            axisLabel: {
+              fontSize: 10,
+              width: 120,
+              overflow: 'truncate'
+            }
+          },
+          series: [{
+            type: 'bar',
+            barWidth: '55%',
+            label: {
+              show: true,
+              position: 'right',
+              fontSize: 10,
+              fontWeight: 'bold',
+              formatter: '{c} 家'
+            },
+            data: values.map((v, i) => {
+              const [c1, c2] = COLOR_PAIRS[i % COLOR_PAIRS.length]
+              return {
+                value: v,
+                itemStyle: {
+                  color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
+                      offset: 0,
+                      color: c1
+                    },
+                    {
+                      offset: 1,
+                      color: c2
+                    }
+                  ]),
+                  borderRadius: [0, 4, 4, 0]
+                }
+              }
+            })
+          }]
+        })
+      },
+
       // ==================== 窗口自适应 ====================
       resizeAllCharts() {
         const charts = [this.trendChart, this.typePieChart, this.statusBarChart, this.regionChart, this.industryChart,
-          this.enterpriseNatureChart
+          this.enterpriseNatureChart, this.businessL2Bar
         ]
         charts.forEach(c => c && c.resize())
       },
@@ -714,7 +837,7 @@
 
       disposeAllCharts() {
         const charts = [this.trendChart, this.typePieChart, this.statusBarChart, this.regionChart, this.industryChart,
-          this.enterpriseNatureChart
+          this.enterpriseNatureChart, this.businessL2Bar
         ]
         charts.forEach(c => c && c.dispose())
         // 清空引用，避免残留已销毁实例
@@ -724,6 +847,7 @@
         this.regionChart = null
         this.industryChart = null
         this.enterpriseNatureChart = null
+        this.businessL2Bar = null
       },
 
       // ==================== 数据获取 ====================
