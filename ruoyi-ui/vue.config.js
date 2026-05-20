@@ -9,11 +9,9 @@ const CompressionPlugin = require('compression-webpack-plugin')
 
 const name = process.env.VUE_APP_TITLE || '供应商管理系统' // 网页标题
 
-// 以下生产配置
-// const baseUrl = '/prod-api' // 后端接口
-
-// const baseUrl = 'http://10.2.13.65:2008/' // 服务器后端接口
-const baseUrl = 'http://10.2.162.99:8080/' // 本地后端接口
+// devServer proxy 转发目标：开发环境读 .env.development 中 VUE_APP_BACKEND_URL
+// 生产环境打包后由 nginx 处理，此值不参与编译，无需关心
+const baseUrl = process.env.VUE_APP_BACKEND_URL || 'http://localhost:8080/'
 
 const port = process.env.port || process.env.npm_config_port || 80 // 端口
 

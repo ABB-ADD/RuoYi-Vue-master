@@ -668,7 +668,7 @@
   import {
     getToken
   } from "@/utils/auth"
-  import supplierBaseUrl from "@/utils/supplierConfig"
+
   import {
     getApplyContent,
     getProductAttr,
@@ -684,8 +684,8 @@
     data() {
       return {
         recordId: null,
-        supplierBaseUrl: supplierBaseUrl,
-        uploadUrl: supplierBaseUrl + '/supplierRegister/updateFile',
+
+        uploadUrl: process.env.VUE_APP_BASE_API + '/supplierRegister/updateFile',
         currentSection: 1,
         totalSections: 5,
         statusDialogVisible: false,
