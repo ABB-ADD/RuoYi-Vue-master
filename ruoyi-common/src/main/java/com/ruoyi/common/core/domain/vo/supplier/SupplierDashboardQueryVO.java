@@ -23,6 +23,9 @@ public class SupplierDashboardQueryVO implements Serializable
     /** 自定义结束时间（可选，格式 yyyy-MM-dd） */
     private String endTime;
 
+    /** 最近注册列表条数（默认20） */
+    private Integer recentLimit;
+
     public String getRange() { return range; }
     public void setRange(String range) { this.range = range; }
 
@@ -34,4 +37,7 @@ public class SupplierDashboardQueryVO implements Serializable
 
     public String getEndTime() { return endTime; }
     public void setEndTime(String endTime) { this.endTime = endTime; }
+
+    public Integer getRecentLimit() { return recentLimit; }
+    public void setRecentLimit(Integer recentLimit) { this.recentLimit = recentLimit; }
 }

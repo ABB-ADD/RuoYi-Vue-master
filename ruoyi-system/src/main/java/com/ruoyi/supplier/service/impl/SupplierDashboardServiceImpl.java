@@ -88,7 +88,9 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
         }
 
         // 5. 查询最近注册供应商（applyContent 原文，Java 层解析 type/region）
-        List<SupplierDashboardRecentVO> recentList = dashboardMapper.selectRecentSupplierList(RECENT_LIMIT);
+        int recentLimit = (query != null && query.getRecentLimit() != null && query.getRecentLimit() > 0)
+                ? query.getRecentLimit() : RECENT_LIMIT;
+        List<SupplierDashboardRecentVO> recentList = dashboardMapper.selectRecentSupplierList(recentLimit);
         if (recentList == null) {
             recentList = Collections.emptyList();
         }

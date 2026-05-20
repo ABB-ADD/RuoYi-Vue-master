@@ -151,8 +151,12 @@
       <el-col :span="24">
         <div class="chart-card">
           <div class="chart-card__header">
-            <span>📋 最近注册供应商(默认20条)</span>
-
+            <span>📋 最近注册供应商</span>
+            <el-select v-model="recentLimit" size="mini" class="recent-limit-select" @change="onRecentLimitChange">
+              <el-option :label="'默认20条'" :value="20" />
+              <el-option :label="'50条'" :value="50" />
+              <el-option :label="'100条'" :value="100" />
+            </el-select>
           </div>
           <el-table :data="dashboard.recentList" stripe size="small" class="recent-table" max-height="260" fit>
             <el-table-column prop="name" label="供应商名称" min-width="100" align="center">
@@ -219,6 +223,9 @@
 
         // 🆕 供应商总数卡片中的时间段下拉
         supplierPeriod: '7',
+
+        // 🆕 最近注册列表条数
+        recentLimit: 20,
 
         dashboard: {
           updateTime: '',
@@ -872,6 +879,8 @@
         if (this.trendDays) {
           params.trendDays = this.trendDays
         }
+        // 最近注册列表条数
+        params.recentLimit = this.recentLimit
         getDashboard(params).then(res => {
           if (res.code === 200 && res.data) {
             this.dashboard = res.data
@@ -905,6 +914,11 @@
       openDialog(type) {
         this.dialogType = type
         this.dialogVisible = true
+      },
+
+      /** 最近注册列表条数切换 */
+      onRecentLimitChange() {
+        this.fetchDashboard()
       },
 
       /** 趋势天数切换：重新请求后端对应粒度的趋势数据 */
@@ -1188,6 +1202,10 @@
   // ==================== 表格 ====================
   .recent-table {
     width: 100%;
+  }
+
+  .recent-limit-select {
+    width: 110px;
   }
 
   // ==================== 响应式 ====================
