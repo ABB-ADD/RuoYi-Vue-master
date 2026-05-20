@@ -19,7 +19,7 @@
 
     <!-- ==================== KPI 指标卡片 ==================== -->
     <el-row :gutter="20" class="kpi-row">
-      <el-col :xs="12" :sm="12" :lg="6">
+      <el-col :xs="24" :sm="12" :md="6" :lg="6" :xl="6">
         <div class="kpi-card kpi-card--blue">
           <div class="kpi-icon"><i class="el-icon-user-solid" /></div>
           <div class="kpi-content">
@@ -37,7 +37,7 @@
           </div>
         </div>
       </el-col>
-      <el-col :xs="12" :sm="12" :lg="6">
+      <el-col :xs="24" :sm="12" :md="6" :lg="6" :xl="6">
         <div class="kpi-card kpi-card--green">
           <div class="kpi-icon"><i class="el-icon-top" /></div>
           <div class="kpi-content">
@@ -47,7 +47,7 @@
           </div>
         </div>
       </el-col>
-      <el-col :xs="12" :sm="12" :lg="6">
+      <el-col :xs="24" :sm="12" :md="6" :lg="6" :xl="6">
         <div class="kpi-card kpi-card--orange">
           <div class="kpi-icon"><i class="el-icon-folder-checked" /></div>
           <div class="kpi-content">
@@ -57,7 +57,7 @@
           </div>
         </div>
       </el-col>
-      <el-col :xs="12" :sm="12" :lg="6">
+      <el-col :xs="24" :sm="12" :md="6" :lg="6" :xl="6">
         <div class="kpi-card kpi-card--red">
           <div class="kpi-icon"><i class="el-icon-s-check" /></div>
           <div class="kpi-content">
@@ -88,7 +88,7 @@
 
     <!-- ==================== 第二行图表：供应商类型分布 + 热门二级分类 ==================== -->
     <el-row :gutter="20" class="chart-row">
-      <el-col :xs="24" :lg="12">
+      <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
         <div class="chart-card">
           <div class="chart-card__header">
             <span>🥧 供应商类型分布</span>
@@ -96,7 +96,7 @@
           <div ref="typePieChart" class="chart-card__body" />
         </div>
       </el-col>
-      <el-col :xs="24" :lg="12">
+      <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
         <div class="chart-card">
           <div class="chart-card__header">
             <span>🏷️ 主营业务 TOP10</span>
@@ -108,7 +108,7 @@
 
     <!-- ==================== 第三行图表：审核状态 + 地域分布 ==================== -->
     <el-row :gutter="20" class="chart-row">
-      <el-col :xs="24" :lg="12">
+      <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
         <div class="chart-card">
           <div class="chart-card__header">
             <span>📊 审核状态分布</span>
@@ -116,7 +116,7 @@
           <div ref="statusBarChart" class="chart-card__body" />
         </div>
       </el-col>
-      <el-col :xs="24" :lg="12">
+      <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
         <div class="chart-card">
           <div class="chart-card__header">
             <span>🌍 地域分布 TOP10</span>
@@ -128,7 +128,7 @@
 
     <!-- ==================== 第四行图表：行业类别分布 + 企业性质分布 ==================== -->
     <el-row :gutter="20" class="chart-row">
-      <el-col :xs="24" :lg="12">
+      <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
         <div class="chart-card">
           <div class="chart-card__header">
             <span>🏭 行业类别分布</span>
@@ -136,7 +136,7 @@
           <div ref="industryChart" class="chart-card__body" />
         </div>
       </el-col>
-      <el-col :xs="24" :lg="12">
+      <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
         <div class="chart-card">
           <div class="chart-card__header">
             <span>🏢 企业性质分布</span>
@@ -993,6 +993,11 @@
   // ==================== KPI 卡片 ====================
   .kpi-row {
     margin-bottom: 16px;
+
+    // el-col 换行后的垂直间距（row-gap 对 el-row flex 容器不生效，用 margin-bottom 替代）
+    ::v-deep .el-col {
+      margin-bottom: 20px;
+    }
   }
 
   .kpi-card {
@@ -1006,6 +1011,8 @@
     transition: transform 0.25s, box-shadow 0.25s;
     overflow: hidden;
     position: relative;
+    min-height: 112px;
+    box-sizing: border-box;
 
     &::after {
       content: '';
@@ -1106,16 +1113,19 @@
       display: flex;
       align-items: baseline;
       gap: 10px;
+      flex-wrap: nowrap;
 
       .kpi-value {
         font-size: 28px;
         font-weight: 700;
         color: #303133;
         line-height: 1.3;
+        flex-shrink: 0;
       }
 
       .period-select {
         width: 100px;
+        flex-shrink: 0;
       }
     }
   }
@@ -1123,6 +1133,11 @@
   // ==================== 图表卡片通用 ====================
   .chart-row {
     margin-bottom: 16px;
+
+    // 图表卡片换行后的垂直间距
+    ::v-deep .el-col {
+      margin-bottom: 16px;
+    }
   }
 
   .chart-card {
@@ -1158,27 +1173,250 @@
   }
 
   // ==================== 响应式 ====================
-  @media (max-width: 768px) {
-    .supplier-dashboard {
+
+  // 中等屏幕（平板/窗口化）：992px ~ 1200px，KPI 仍为 2 列，图表并排
+  @media (max-width: 1200px) {
+    .kpi-card {
+      padding: 14px 14px;
+      min-height: 96px;
+
+      .kpi-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 22px;
+        border-radius: 8px;
+      }
+
+      .kpi-content {
+        margin-left: 12px;
+
+        .kpi-label {
+          font-size: 12px;
+          margin-bottom: 4px;
+        }
+
+        .kpi-value {
+          font-size: 24px;
+        }
+
+        .kpi-value-row {
+          gap: 6px;
+          flex-wrap: nowrap;
+
+          .kpi-value {
+            font-size: 24px;
+            flex-shrink: 0;
+          }
+
+          .period-select {
+            width: 80px;
+            flex-shrink: 0;
+          }
+        }
+
+        .kpi-trend {
+          font-size: 11px;
+        }
+      }
+    }
+
+    .chart-card {
+      padding: 12px;
+
+      &__header {
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+
+      &__body {
+        min-height: 240px;
+      }
+    }
+
+    .dashboard-header .header-title {
+      font-size: 18px;
+    }
+
+    .filter-bar {
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-row {
+      margin-bottom: 12px;
+
+      ::v-deep .el-col {
+        margin-bottom: 16px;
+      }
+    }
+
+    .chart-row {
+      margin-bottom: 12px;
+
+      ::v-deep .el-col {
+        margin-bottom: 12px;
+      }
+    }
+  }
+
+  // 小屏幕（平板竖屏/手机横屏）：768px ~ 992px，KPI 2 列，图表堆叠
+  @media (max-width: 992px) {
+    .kpi-card {
+      padding: 10px 10px;
+      min-height: 84px;
+
+      .kpi-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+        border-radius: 6px;
+      }
+
+      .kpi-content {
+        margin-left: 10px;
+
+        .kpi-label {
+          font-size: 11px;
+          margin-bottom: 2px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .kpi-value {
+          font-size: 20px;
+        }
+
+        .kpi-value-row {
+          gap: 5px;
+          flex-wrap: nowrap;
+
+          .kpi-value {
+            font-size: 20px;
+            flex-shrink: 0;
+          }
+
+          .period-select {
+            width: 64px;
+            flex-shrink: 0;
+          }
+        }
+
+        .kpi-trend {
+          font-size: 10px;
+          margin-top: 1px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+    }
+
+    .chart-card {
       padding: 10px;
+
+      &__header {
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+
+      &__body {
+        min-height: 200px;
+      }
+    }
+
+    .kpi-row {
+      margin-bottom: 12px;
+
+      ::v-deep .el-col {
+        margin-bottom: 12px;
+      }
+    }
+
+    .chart-row {
+      margin-bottom: 10px;
+
+      ::v-deep .el-col {
+        margin-bottom: 10px;
+      }
+    }
+
+    .dashboard-header .header-title {
+      font-size: 16px;
+    }
+
+    .filter-bar .update-time {
+      font-size: 13px;
+    }
+  }
+
+  // 超小屏幕（手机）：< 768px，KPI 堆叠为 1 列
+  @media (max-width: 768px) {
+    .kpi-row {
+      margin-bottom: 10px;
+
+      ::v-deep .el-col {
+        margin-bottom: 10px;
+      }
+    }
+
+    .chart-row {
+      margin-bottom: 10px;
+
+      ::v-deep .el-col {
+        margin-bottom: 10px;
+      }
+    }
+
+    .supplier-dashboard {
+      padding: 8px;
     }
 
     .kpi-card {
       padding: 14px 12px;
+      min-height: 90px;
 
       .kpi-icon {
         width: 40px;
         height: 40px;
         font-size: 20px;
+        border-radius: 8px;
       }
 
-      .kpi-content .kpi-value {
-        font-size: 22px !important;
+      .kpi-content {
+        margin-left: 12px;
+
+        .kpi-label {
+          font-size: 13px;
+        }
+
+        .kpi-value {
+          font-size: 22px;
+        }
+
+        .kpi-value-row {
+          gap: 6px;
+          flex-wrap: nowrap;
+
+          .kpi-value {
+            font-size: 22px;
+            flex-shrink: 0;
+          }
+
+          .period-select {
+            width: 72px;
+            flex-shrink: 0;
+          }
+        }
+
+        .kpi-trend {
+          font-size: 11px;
+        }
       }
     }
 
     .chart-card__body {
-      min-height: 220px;
+      min-height: 180px;
     }
 
     .filter-bar {
