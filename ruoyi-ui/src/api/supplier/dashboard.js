@@ -12,3 +12,29 @@ export function getDashboard(query) {
     params: query
   })
 }
+
+// 🆕 获取今日+昨日新增供应商明细
+export function getTodayNewList() {
+  return request({
+    url: '/supplierRegister/dashboard/todayNewList',
+    method: 'get'
+  })
+}
+
+// 🆕 获取审批通过供应商列表（分页）
+export function getApprovedSupplierList(params) {
+  return request({
+    url: '/supplierRegister/dashboard/approvedList',
+    method: 'get',
+    params
+  })
+}
+
+// 🆕 获取审核中供应商列表（分页）
+export function getPendingSupplierList(params) {
+  return request({
+    url: '/supplierRegister/dashboard/pendingList',
+    method: 'get',
+    params
+  })
+}

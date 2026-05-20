@@ -38,6 +38,12 @@ public class SupplierDashboardRecentVO implements Serializable
     /** 原始申请内容 JSON（longblob，Java 层解析） */
     private String applyContent;
 
+    /** 🆕 提交时间（审核中列表用） */
+    private String submitTime;
+
+    /** 🆕 审批时间（审批通过列表用） */
+    private String approveTime;
+
     // ==================== getters & setters ====================
 
     public String getName() { return name; }
@@ -66,4 +72,10 @@ public class SupplierDashboardRecentVO implements Serializable
 
     public String getApplyContent() { return applyContent; }
     public void setApplyContent(String applyContent) { this.applyContent = applyContent; }
+
+    public String getSubmitTime() { return submitTime; }
+    public void setSubmitTime(String submitTime) { this.submitTime = submitTime; }
+
+    public String getApproveTime() { return approveTime; }
+    public void setApproveTime(String approveTime) { this.approveTime = approveTime; }
 }

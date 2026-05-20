@@ -177,4 +177,97 @@
           AND a.apply_content IS NOT NULL
     </select>
 
+    <!-- ==================== 🆕 KPI 卡片下钻分页列表 ==================== -->
+
+    <!-- 今日新增供应商列表（无分页，今日数量通常较少） -->
+    <select id="selectTodayNewList" resultType="com.ruoyi.common.core.domain.vo.supplier.SupplierDashboardRecentVO">
+        SELECT u.user_name                                    AS account,
+               u.phonenumber                                  AS contactInfo,
+               e.company_name                                 AS name,
+               e.contact_person                               AS contactPerson,
+               a.apply_content                                AS applyContent,
+               CASE WHEN a.apply_status IS NULL THEN '用户未开始填报'
+                    WHEN a.apply_status = 0 THEN '未提交'
+                    WHEN a.apply_status = 1 THEN '审核中'
+                    WHEN a.apply_status = 2 THEN '审核通过'
+                    WHEN a.apply_status = 3 THEN '审核驳回'
+                    ELSE '未知'
+               END                                             AS status,
+               DATE_FORMAT(u.create_time, '%Y-%m-%d %H:%i')  AS time,
+               DATE_FORMAT(a.submit_time, '%Y-%m-%d %H:%i')  AS submitTime,
+               DATE_FORMAT(a.last_status_update_time, '%Y-%m-%d %H:%i') AS approveTime
+        FROM sys_user u
+        LEFT JOIN sys_user_extend e ON u.user_id = e.user_id
+        LEFT JOIN sys_user_applyrecord a ON u.user_id = a.user_id AND a.is_current = 1
+        WHERE u.del_flag = '0'
+          AND u.user_name NOT IN ('admin', 'ry')
+          AND u.create_time &gt;= CURDATE()
+        ORDER BY u.create_time DESC
+    </select>
+
+    <!-- 昨日新增供应商列表（无分页） -->
+    <select id="selectYesterdayNewList" resultType="com.ruoyi.common.core.domain.vo.supplier.SupplierDashboardRecentVO">
+        SELECT u.user_name                                    AS account,
+               u.phonenumber                                  AS contactInfo,
+               e.company_name                                 AS name,
+               e.contact_person                               AS contactPerson,
+               a.apply_content                                AS applyContent,
+               CASE WHEN a.apply_status IS NULL THEN '用户未开始填报'
+                    WHEN a.apply_status = 0 THEN '未提交'
+                    WHEN a.apply_status = 1 THEN '审核中'
+                    WHEN a.apply_status = 2 THEN '审核通过'
+                    WHEN a.apply_status = 3 THEN '审核驳回'
+                    ELSE '未知'
+               END                                             AS status,
+               DATE_FORMAT(u.create_time, '%Y-%m-%d %H:%i')  AS time,
+               DATE_FORMAT(a.submit_time, '%Y-%m-%d %H:%i')  AS submitTime,
+               DATE_FORMAT(a.last_status_update_time, '%Y-%m-%d %H:%i') AS approveTime
+        FROM sys_user u
+        LEFT JOIN sys_user_extend e ON u.user_id = e.user_id
+        LEFT JOIN sys_user_applyrecord a ON u.user_id = a.user_id AND a.is_current = 1
+        WHERE u.del_flag = '0'
+          AND u.user_name NOT IN ('admin', 'ry')
+          AND u.create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+          AND u.create_time &lt; CURDATE()
+        ORDER BY u.create_time DESC
+    </select>
+
+    <!-- 审批通过供应商列表（分页由 PageHelper 控制） -->
+    <select id="selectApprovedSupplierList" resultType="com.ruoyi.common.core.domain.vo.supplier.SupplierDashboardRecentVO">
+        SELECT u.user_name                                    AS account,
+               u.phonenumber                                  AS contactInfo,
+               e.company_name                                 AS name,
+               e.contact_person                               AS contactPerson,
+               a.apply_content                                AS applyContent,
+               '审核通过'                                      AS status,
+               DATE_FORMAT(u.create_time, '%Y-%m-%d %H:%i')  AS time,
+               DATE_FORMAT(a.submit_time, '%Y-%m-%d %H:%i')  AS submitTime,
+               DATE_FORMAT(a.last_status_update_time, '%Y-%m-%d %H:%i') AS approveTime
+        FROM sys_user_applyrecord a
+        INNER JOIN sys_user u ON a.user_id = u.user_id AND u.del_flag = '0'
+        LEFT JOIN sys_user_extend e ON u.user_id = e.user_id
+        WHERE a.apply_status = 2
+          AND a.is_current = 1
+        ORDER BY a.last_status_update_time DESC
+    </select>
+
+    <!-- 审核中供应商列表（分页由 PageHelper 控制） -->
+    <select id="selectPendingSupplierList" resultType="com.ruoyi.common.core.domain.vo.supplier.SupplierDashboardRecentVO">
+        SELECT u.user_name                                    AS account,
+               u.phonenumber                                  AS contactInfo,
+               e.company_name                                 AS name,
+               e.contact_person                               AS contactPerson,
+               a.apply_content                                AS applyContent,
+               '审核中'                                         AS status,
+               DATE_FORMAT(u.create_time, '%Y-%m-%d %H:%i')  AS time,
+               DATE_FORMAT(a.submit_time, '%Y-%m-%d %H:%i')  AS submitTime,
+               DATE_FORMAT(a.last_status_update_time, '%Y-%m-%d %H:%i') AS approveTime
+        FROM sys_user_applyrecord a
+        INNER JOIN sys_user u ON a.user_id = u.user_id AND u.del_flag = '0'
+        LEFT JOIN sys_user_extend e ON u.user_id = e.user_id
+        WHERE a.apply_status = 1
+          AND a.is_current = 1
+        ORDER BY a.submit_time ASC
+    </select>
+
 </mapper>

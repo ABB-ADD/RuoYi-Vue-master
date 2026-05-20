@@ -62,4 +62,18 @@ public interface SupplierDashboardMapper
     /** 查询所有有效记录的 apply_content 原文，用于 Java 层做地区/类型/行业/企业性质聚合 */
     List<String> selectApplyContentForAggregation();
 
+    // ==================== 🆕 KPI 卡片下钻分页列表 ====================
+
+    /** 今日新增供应商列表 */
+    List<SupplierDashboardRecentVO> selectTodayNewList();
+
+    /** 昨日新增供应商列表 */
+    List<SupplierDashboardRecentVO> selectYesterdayNewList();
+
+    /** 审批通过供应商列表（分页由 PageHelper 控制） */
+    List<SupplierDashboardRecentVO> selectApprovedSupplierList();
+
+    /** 审核中供应商列表（分页由 PageHelper 控制） */
+    List<SupplierDashboardRecentVO> selectPendingSupplierList();
+
 }

@@ -38,7 +38,7 @@
         </div>
       </el-col>
       <el-col :xs="24" :sm="12" :md="6" :lg="6" :xl="6">
-        <div class="kpi-card kpi-card--green">
+        <div class="kpi-card kpi-card--green" @click="openDialog('todayNew')">
           <div class="kpi-icon"><i class="el-icon-top" /></div>
           <div class="kpi-content">
             <div class="kpi-label">📈 今日新增</div>
@@ -48,7 +48,7 @@
         </div>
       </el-col>
       <el-col :xs="24" :sm="12" :md="6" :lg="6" :xl="6">
-        <div class="kpi-card kpi-card--orange">
+        <div class="kpi-card kpi-card--orange" @click="openDialog('approved')">
           <div class="kpi-icon"><i class="el-icon-folder-checked" /></div>
           <div class="kpi-content">
             <div class="kpi-label">✔️️ 审批通过供应商数量</div>
@@ -58,7 +58,7 @@
         </div>
       </el-col>
       <el-col :xs="24" :sm="12" :md="6" :lg="6" :xl="6">
-        <div class="kpi-card kpi-card--red">
+        <div class="kpi-card kpi-card--red" @click="openDialog('pending')">
           <div class="kpi-icon"><i class="el-icon-s-check" /></div>
           <div class="kpi-content">
             <div class="kpi-label">⚠️ 审核中供应商数量</div>
@@ -178,6 +178,12 @@
       </el-col>
     </el-row>
 
+    <!-- ==================== KPI 卡片下钻弹窗 ==================== -->
+    <SupplierListDialog
+      :visible.sync="dialogVisible"
+      :dialog-type="dialogType"
+    />
+
   </div>
 </template>
 
@@ -190,6 +196,7 @@
   import {
     getDashboard
   } from '@/api/supplier/dashboard'
+  import SupplierListDialog from './components/SupplierListDialog.vue'
 
   // ============================================================================
   // 📦 后端接口：GET /supplierRegister/dashboard/summary?range=today|7days|30days|90days
@@ -200,7 +207,8 @@
   export default {
     name: 'SupplierDisplay',
     components: {
-      CountTo
+      CountTo,
+      SupplierListDialog
     },
 
     data() {
@@ -241,6 +249,10 @@
 
         // 🆕 主营业务图表
         businessL2Bar: null,
+
+        // 🆕 弹窗状态
+        dialogVisible: false,
+        dialogType: '',
 
         // resize 自适应
         $_resizeHandler: null,
@@ -887,6 +899,12 @@
 
       refreshData() {
         this.fetchDashboard()
+      },
+
+      /** 🆕 打开 KPI 卡片下钻弹窗 */
+      openDialog(type) {
+        this.dialogType = type
+        this.dialogVisible = true
       },
 
       /** 趋势天数切换：重新请求后端对应粒度的趋势数据 */

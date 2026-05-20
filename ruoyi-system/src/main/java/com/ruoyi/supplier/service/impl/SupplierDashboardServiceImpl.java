@@ -128,6 +128,44 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
         return vo;
     }
 
+    // ==================== 🆕 KPI 卡片下钻列表 ====================
+
+    @Override
+    public List<SupplierDashboardRecentVO> getTodayNewList()
+    {
+        List<SupplierDashboardRecentVO> list = dashboardMapper.selectTodayNewList();
+        if (list == null) return Collections.emptyList();
+        parseAndFillRecentList(list);
+        return list;
+    }
+
+    @Override
+    public List<SupplierDashboardRecentVO> getYesterdayNewList()
+    {
+        List<SupplierDashboardRecentVO> list = dashboardMapper.selectYesterdayNewList();
+        if (list == null) return Collections.emptyList();
+        parseAndFillRecentList(list);
+        return list;
+    }
+
+    @Override
+    public List<SupplierDashboardRecentVO> getApprovedSupplierList()
+    {
+        List<SupplierDashboardRecentVO> list = dashboardMapper.selectApprovedSupplierList();
+        if (list == null) return Collections.emptyList();
+        parseAndFillRecentList(list);
+        return list;
+    }
+
+    @Override
+    public List<SupplierDashboardRecentVO> getPendingSupplierList()
+    {
+        List<SupplierDashboardRecentVO> list = dashboardMapper.selectPendingSupplierList();
+        if (list == null) return Collections.emptyList();
+        parseAndFillRecentList(list);
+        return list;
+    }
+
     // ==================== 时间范围计算 ====================
 
     /**
@@ -281,21 +319,31 @@ public class SupplierDashboardServiceImpl implements ISupplierDashboardService
             countInto(enterpriseNatureCounter, getTextField(formData, "enterpriseNature", "未知"));
 
             // 🆕 主营业务聚合（businessDetails 在 all 层）
+            // ⚠️ 按供应商去重：同一供应商的同类产品只计 1 次，避免多条产品记录导致重复计数
             JsonNode businessDetails = allNode.get("businessDetails");
             if (businessDetails != null && businessDetails.isArray()) {
+                Set<String> seenL2ThisSupplier = new HashSet<>();       // 本供应商已统计的二级分类
+                Set<String> seenL3ThisSupplier = new HashSet<>();       // 本供应商已统计的三级分类（key: L1|L2|L3）
                 for (JsonNode item : businessDetails) {
                     String l1 = getTextField(item, "productAttr", null);
                     String l2 = getTextField(item, "productType", null);
                     String l3 = getTextField(item, "productCategory", null);
                     if (l1 == null || l2 == null || l3 == null) continue;
 
-                    l1Map.computeIfAbsent(l1, k -> new LinkedHashMap<>());
-                    Map<String, Map<String, Long>> l2Map = l1Map.get(l1);
-                    l2Map.computeIfAbsent(l2, k -> new LinkedHashMap<>());
-                    Map<String, Long> l3Map = l2Map.get(l2);
-                    l3Map.merge(l3, 1L, Long::sum);
+                    // 二级分类去重：同一供应商的同一 L2 只计 1 次
+                    if (seenL2ThisSupplier.add(l2)) {
+                        l2Counter.merge(l2, 1L, Long::sum);
+                    }
 
-                    l2Counter.merge(l2, 1L, Long::sum);
+                    // 三级分类去重：同一供应商的同一 (L1,L2,L3) 组合只计 1 次
+                    String l3Key = l1 + "|" + l2 + "|" + l3;
+                    if (seenL3ThisSupplier.add(l3Key)) {
+                        l1Map.computeIfAbsent(l1, k -> new LinkedHashMap<>());
+                        Map<String, Map<String, Long>> l2Map = l1Map.get(l1);
+                        l2Map.computeIfAbsent(l2, k -> new LinkedHashMap<>());
+                        Map<String, Long> l3Map = l2Map.get(l2);
+                        l3Map.merge(l3, 1L, Long::sum);
+                    }
                 }
             }
         }
