@@ -31,6 +31,18 @@ export function register(data) {
   })
 }
 
+// 忘记密码方法
+export function forgotPassword(data) {
+  return request({
+    url: '/forgotPassword',
+    headers: {
+      isToken: false
+    },
+    method: 'post',
+    data: data
+  })
+}
+
 // 获取用户详细信息
 export function getInfo() {
   return request({

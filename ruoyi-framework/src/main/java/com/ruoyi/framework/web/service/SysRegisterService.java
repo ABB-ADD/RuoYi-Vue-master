@@ -7,6 +7,7 @@ import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.entity.SysUserExtend;
+import com.ruoyi.common.core.domain.model.ForgotPasswordBody;
 import com.ruoyi.common.core.domain.model.RegisterBody;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.user.CaptchaException;
@@ -20,6 +21,7 @@ import com.ruoyi.framework.manager.factory.AsyncFactory;
 import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysUserExtendService;
 import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.system.mapper.SysUserMapper;
 
 /**
  * 注册校验方法
@@ -37,6 +39,9 @@ public class SysRegisterService
 
     @Autowired
     private ISysConfigService configService;
+
+    @Autowired
+    private SysUserMapper userMapper;
 
     @Autowired
     private RedisCache redisCache;
@@ -130,5 +135,61 @@ public class SysRegisterService
         {
             throw new CaptchaException();
         }
+    }
+
+    /**
+     * 忘记密码 - 验证身份并重置密码
+     */
+    public String forgotPassword(ForgotPasswordBody body)
+    {
+        String companyName = body.getCompanyName();
+        String contactPerson = body.getContactPerson();
+        String phone = body.getPhone();
+
+        if (StringUtils.isEmpty(companyName))
+        {
+            return "公司名称不能为空";
+        }
+        if (StringUtils.isEmpty(contactPerson))
+        {
+            return "联系人不能为空";
+        }
+        if (StringUtils.isEmpty(phone))
+        {
+            return "手机号不能为空";
+        }
+
+        // 根据手机号查询用户
+        SysUser sysUser = userMapper.selectUserByPhonenumber(phone);
+        if (sysUser == null)
+        {
+            return "手机号验证失败，未找到匹配用户";
+        }
+
+        // 根据 userId 查询扩展信息
+        SysUserExtend extend = userExtendService.selectUserExtendByUserId(sysUser.getUserId());
+        if (extend == null)
+        {
+            return "用户扩展信息不存在，请联系管理员";
+        }
+
+        // 验证公司名称
+        if (!companyName.equals(extend.getCompanyName()))
+        {
+            return "公司名称验证失败";
+        }
+
+        // 验证联系人
+        if (!contactPerson.equals(extend.getContactPerson()))
+        {
+            return "联系人验证失败";
+        }
+
+        // 重置密码为 Aa123456
+        String defaultPassword = "Aa123456";
+        String encryptedPassword = SecurityUtils.encryptPassword(defaultPassword);
+        userService.resetUserPwd(sysUser.getUserId(), encryptedPassword);
+
+        return "OK:" + sysUser.getUserName();
     }
 }

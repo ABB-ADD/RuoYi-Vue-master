@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.model.ForgotPasswordBody;
 import com.ruoyi.common.core.domain.model.RegisterBody;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.web.service.SysRegisterService;
@@ -34,5 +35,27 @@ public class SysRegisterController extends BaseController
         }
         String msg = registerService.register(user);
         return StringUtils.isEmpty(msg) ? success() : error(msg);
+    }
+
+    @PostMapping("/forgotPassword")
+    public AjaxResult forgotPassword(@RequestBody ForgotPasswordBody body)
+    {
+        if (configService.selectCaptchaEnabled())
+        {
+            registerService.validateCaptcha(body.getCompanyName(), body.getCode(), body.getUuid());
+        }
+        String msg = registerService.forgotPassword(body);
+        if (StringUtils.isEmpty(msg))
+        {
+            return success();
+        }
+        else if (msg.startsWith("OK:"))
+        {
+            return success(msg.substring(3));
+        }
+        else
+        {
+            return error(msg);
+        }
     }
 }

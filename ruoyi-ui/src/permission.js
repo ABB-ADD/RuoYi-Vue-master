@@ -19,7 +19,7 @@ NProgress.configure({
   showSpinner: false
 })
 
-const whiteList = ['/login', '/register', '/supplierregist/applyDetails', '/supplierregist/supplierDisplay']
+const whiteList = ['/login', '/register', '/forgotPassword', '/supplierregist/applyDetails', '/supplierregist/supplierDisplay']
 
 const isWhiteList = (path) => {
   return whiteList.some(pattern => isPathMatch(pattern, path))

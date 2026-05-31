@@ -31,6 +31,8 @@
         </el-button>
         <div style="float: right;" v-if="register">
           <router-link class="link-type" :to="'/register'">立即注册</router-link>
+          <span style="margin: 0 8px; color: #999;">|</span>
+          <router-link class="link-type" :to="'/forgotPassword'">忘记密码</router-link>
         </div>
       </el-form-item>
     </el-form>
