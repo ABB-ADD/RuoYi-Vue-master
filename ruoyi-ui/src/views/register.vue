@@ -1,11 +1,10 @@
 <template>
   <div class="register">
     <el-form ref="registerForm" :model="registerForm" :rules="registerRules" class="register-form">
-      <h3 class="title">供应商管理系统</h3>
+      <h3 class="title">供应商管理注册页面</h3>
       <el-form-item prop="username">
-        <el-input v-model="registerForm.username" type="text" auto-complete="off"
-          placeholder="请输入手机号或邮箱作为账号" maxlength="50"
-          @keyup.enter.native="handleRegister">
+        <el-input v-model="registerForm.username" type="text" auto-complete="off" placeholder="请输入手机号或邮箱作为账号"
+          maxlength="50" @keyup.enter.native="handleRegister">
           <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon" />
         </el-input>
       </el-form-item>
@@ -115,9 +114,15 @@
           uuid: ""
         },
         registerRules: {
-          username: [
-            { required: true, trigger: "blur", message: "请输入手机号或邮箱作为账号" },
-            { validator: validateUsername, trigger: "blur" }
+          username: [{
+              required: true,
+              trigger: "blur",
+              message: "请输入手机号或邮箱作为账号"
+            },
+            {
+              validator: validateUsername,
+              trigger: "blur"
+            }
           ],
           password: [{
               required: true,

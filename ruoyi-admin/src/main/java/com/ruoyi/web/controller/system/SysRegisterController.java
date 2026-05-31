@@ -51,7 +51,7 @@ public class SysRegisterController extends BaseController
         }
         else if (msg.startsWith("OK:"))
         {
-            return success(msg.substring(3));
+            return AjaxResult.success("操作成功", msg.substring(3));
         }
         else
         {

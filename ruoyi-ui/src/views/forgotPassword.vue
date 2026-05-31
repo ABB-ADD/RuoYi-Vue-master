@@ -1,7 +1,7 @@
 <template>
   <div class="register">
     <el-form ref="forgotForm" :model="forgotForm" :rules="forgotRules" class="register-form">
-      <h3 class="title">供应商管理系统</h3>
+      <h3 class="title">忘记密码</h3>
       <el-form-item prop="companyName">
         <el-input v-model="forgotForm.companyName" type="text" auto-complete="off" placeholder="公司名称"
           @keyup.enter.native="handleSubmit">
