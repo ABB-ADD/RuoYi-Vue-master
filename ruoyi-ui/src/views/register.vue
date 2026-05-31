@@ -3,7 +3,9 @@
     <el-form ref="registerForm" :model="registerForm" :rules="registerRules" class="register-form">
       <h3 class="title">供应商管理系统</h3>
       <el-form-item prop="username">
-        <el-input v-model="registerForm.username" type="text" auto-complete="off" placeholder="账号(仅字母数字，无中文符号)">
+        <el-input v-model="registerForm.username" type="text" auto-complete="off"
+          placeholder="请输入手机号或邮箱作为账号" maxlength="50"
+          @keyup.enter.native="handleRegister">
           <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon" />
         </el-input>
       </el-form-item>
@@ -83,6 +85,21 @@
           callback()
         }
       }
+      const validateUsername = (rule, value, callback) => {
+        if (!value) {
+          callback(new Error("请输入手机号或邮箱作为账号"))
+          return
+        }
+        const phoneReg = /^1[3456789]\d{9}$/
+        const emailReg = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/
+        if (phoneReg.test(value)) {
+          callback()
+        } else if (emailReg.test(value)) {
+          callback()
+        } else {
+          callback(new Error("账号格式不正确，请输入正确的手机号或邮箱"))
+        }
+      }
       return {
         title: process.env.VUE_APP_TITLE,
         footerContent: defaultSettings.footerContent,
@@ -98,21 +115,9 @@
           uuid: ""
         },
         registerRules: {
-          username: [{
-              required: true,
-              trigger: "blur",
-              message: "请输入您的账号"
-            },
-            {
-              min: 2,
-              max: 20,
-              message: '用户账号长度必须介于 2 和 20 之间',
-              trigger: 'blur'
-            }, {
-              pattern: /^[a-zA-Z0-9]+$/,
-              message: '账号只能包含字母和数字，不允许中文和特殊符号',
-              trigger: 'blur'
-            }
+          username: [
+            { required: true, trigger: "blur", message: "请输入手机号或邮箱作为账号" },
+            { validator: validateUsername, trigger: "blur" }
           ],
           password: [{
               required: true,
